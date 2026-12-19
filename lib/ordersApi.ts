@@ -1,11 +1,11 @@
 import crypto from 'node:crypto';
 
-const TIERS = new Map<string, string>([
-  ['Starter One-Page', 'Rs 1,400'],
-  ['Business Landing', 'Rs 2,800'],
-  ['Multi-Page Site', 'Rs 4,200'],
-  ['Interactive Brand Site', 'Rs 5,700'],
-  ['Flagship Custom Build', 'Rs 13,600'],
+const TIERS = new Map<string, { pkr: string; usd: string }>([
+  ['Starter One-Page', { pkr: 'Rs 1,400', usd: '$4.99' }],
+  ['Business Landing', { pkr: 'Rs 2,800', usd: '$9.99' }],
+  ['Multi-Page Site', { pkr: 'Rs 4,200', usd: '$14.99' }],
+  ['Interactive Brand Site', { pkr: 'Rs 5,700', usd: '$19.99' }],
+  ['Flagship Custom Build', { pkr: 'Rs 13,600', usd: '$49' }],
 ]);
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -73,9 +73,16 @@ export async function processOrderSubmission(
     .replace(/[^a-zA-Z0-9]/g, '')
     .toUpperCase();
   const notes = cleanText(body.notes, 1000);
+  const rawMethod = cleanText(body.paymentMethod, 40);
+  const paymentMethod =
+    rawMethod === 'International (USD)'
+      ? 'International (USD)'
+      : rawMethod === 'Card (Visa / Mastercard)'
+        ? 'Card (Visa / Mastercard)'
+        : 'Local UBL (PKR)';
 
-  const pkr = TIERS.get(tier);
-  if (!pkr) {
+  const tierInfo = TIERS.get(tier);
+  if (!tierInfo) {
     return {
       status: 400,
       body: { error: 'Please select a valid website package.' },
@@ -95,7 +102,7 @@ export async function processOrderSubmission(
     return {
       status: 400,
       body: {
-        error: 'Please enter a valid JazzCash Transaction ID (6 to 24 letters or numbers).',
+        error: 'Please enter a valid Transaction / Reference ID (6 to 24 letters or numbers).',
       },
     };
   }
@@ -107,7 +114,9 @@ export async function processOrderSubmission(
   const order = {
     id: orderId,
     tier,
-    pkr,
+    usd: tierInfo.usd,
+    pkr: tierInfo.pkr,
+    paymentMethod,
     business,
     city,
     contact,
@@ -139,11 +148,12 @@ export async function processOrderSubmission(
 
   const fields = [
     { name: 'Order ID', value: order.id, inline: true },
-    { name: 'Package', value: `${order.tier} (${order.pkr})`, inline: true },
+    { name: 'Package', value: `${order.tier} (${order.usd} / ${order.pkr})`, inline: true },
+    { name: 'Method', value: order.paymentMethod, inline: true },
     { name: 'City', value: order.city, inline: true },
     { name: 'Business', value: order.business, inline: true },
     { name: 'Contact', value: order.contact, inline: true },
-    { name: 'JazzCash TID', value: order.tid || 'Not provided yet', inline: true },
+    { name: 'Payment Ref / TID', value: order.tid || 'Not provided yet', inline: true },
   ];
 
   if (order.notes) {
@@ -161,7 +171,7 @@ export async function processOrderSubmission(
             title: `New Website Order · ${order.id}`,
             color: 0x111111,
             fields,
-            footer: { text: 'Skope Website Order · JazzCash 03253966799 (Sundas Shafique)' },
+            footer: { text: 'Skope Website Order · UBL Account 1092251847861' },
             timestamp: order.createdAt,
           },
         ],

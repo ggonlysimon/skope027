@@ -7,12 +7,12 @@
     <title>skope — Websites for Businesses in Pakistan</title>
     <meta
       name="description"
-      content="Custom, fast websites for local businesses across Pakistan. Built by Ibrahim in Islamabad, starting at Rs 1,400 via JazzCash with a 3-day refund window."
+      content="Custom, fast websites for businesses. Built by Ibrahim in Islamabad, starting at $4.99 (Rs 1,400) via UBL bank transfer with a 3-day refund window."
     />
     <meta property="og:title" content="skope — Websites for Businesses in Pakistan" />
     <meta
       property="og:description"
-      content="Custom, fast websites for local businesses across Pakistan. Starting at Rs 1,400 via JazzCash with a 3-day refund window."
+      content="Custom, fast websites for businesses. Starting at $4.99 (Rs 1,400) via UBL bank transfer with a 3-day refund window."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -525,27 +525,175 @@
         padding: 20px;
       }
 
-      .jazzcash-row {
+      .pay-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 16px;
+        padding: 4px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .pay-tab {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--sub);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 8px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .pay-tab:hover {
+        color: var(--ink);
+      }
+
+      .pay-tab.active {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      .pay-panel {
+        display: none;
+      }
+
+      .pay-panel.active {
+        display: block;
+      }
+
+      .pay-detail-stack {
+        display: grid;
+        gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .bank-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding-bottom: 16px;
+      }
+
+      .bank-label {
+        font-size: 12px;
+        color: var(--sub);
+        margin-bottom: 2px;
+      }
+
+      .bank-val {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink);
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        user-select: all;
+      }
+
+      .bank-val-iban {
+        font-size: 13.5px;
+        word-break: break-all;
+      }
+
+      .bank-sub {
+        font-size: 12px;
+        color: var(--sub);
+        margin-top: 2px;
+        line-height: 1.45;
+      }
+
+      .pay-amount-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
         border-bottom: 1px solid var(--line);
       }
 
-      .jazzcash-label {
+      .pay-amount-meta span {
+        display: block;
         font-size: 12px;
         color: var(--sub);
-        margin-bottom: 3px;
       }
 
-      .jazzcash-val {
-        font-size: 15px;
+      .pay-amount-meta strong {
+        display: block;
+        font-size: 18px;
         font-weight: 600;
         color: var(--ink);
         font-variant-numeric: tabular-nums;
+        margin-top: 1px;
+      }
+
+      .pay-mini-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+
+      .pay-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .pay-quick-actions a {
+        text-decoration: none;
+      }
+
+      .pay-steps {
+        list-style: none;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+        display: grid;
+        gap: 10px;
+      }
+
+      .pay-steps li {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 8px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--sub);
+      }
+
+      .pay-step-num {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        padding-top: 1px;
+      }
+
+      .pay-steps strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .pay-safe-note {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--sub);
+      }
+
+      .field-hint {
+        font-size: 12px;
+        color: var(--sub);
+        line-height: 1.45;
+        margin-top: 2px;
       }
 
       .spec-list {
@@ -1043,7 +1191,7 @@
           <span>Websites Built</span>
           For Local Brands.
         </h1>
-        <p>Clean, custom websites for businesses across Pakistan. Starting at Rs 1,400 with JazzCash and a 3-day refund window.</p>
+        <p>Clean, custom websites starting at $4.99 (Rs 1,400) via UBL bank transfer with a 3-day refund window.</p>
         <div class="cta">
           <a href="#pricing">See Pricing &amp; Order</a>
         </div>
@@ -1132,59 +1280,59 @@
         <div class="section-head">
           <div>
             <p class="kicker">Transparent Pricing</p>
-            <h2>Five straightforward tiers in PKR. No hidden fees.</h2>
+            <h2>Five straightforward tiers in USD. No hidden fees.</h2>
           </div>
           <p class="section-note">
-            Currently accepting PKR via JazzCash for businesses in Pakistan. USD pricing will come out soon. Place your order directly below or on Discord.
+            Priced in USD with matching PKR amounts for local UBL bank transfers. Place your order directly below or on Discord.
           </p>
         </div>
 
         <div class="tier-grid" role="radiogroup" aria-label="Website packages">
-          <button type="button" class="tier-card active" data-tier="Starter One-Page" data-pkr="Rs 1,400" data-usd="USD pricing coming soon">
+          <button type="button" class="tier-card active" data-tier="Starter One-Page" data-pkr="Rs 1,400" data-usd="$4.99">
             <div>
               <div class="tier-name">Starter</div>
-              <div class="tier-price">Rs 1,400</div>
-              <div class="tier-usd">USD pricing coming soon</div>
+              <div class="tier-price">$4.99</div>
+              <div class="tier-usd">Rs 1,400 PKR</div>
               <p class="tier-desc">Single-page business profile with mobile layout, core offer, and direct contact links.</p>
             </div>
             <span class="tier-action">Selected</span>
           </button>
 
-          <button type="button" class="tier-card" data-tier="Business Landing" data-pkr="Rs 2,800" data-usd="USD pricing coming soon">
+          <button type="button" class="tier-card" data-tier="Business Landing" data-pkr="Rs 2,800" data-usd="$9.99">
             <div>
               <div class="tier-name">Standard</div>
-              <div class="tier-price">Rs 2,800</div>
-              <div class="tier-usd">USD pricing coming soon</div>
+              <div class="tier-price">$9.99</div>
+              <div class="tier-usd">Rs 2,800 PKR</div>
               <p class="tier-desc">Multi-section landing page with structured services, trust details, and clean call to action.</p>
             </div>
             <span class="tier-action">Select tier</span>
           </button>
 
-          <button type="button" class="tier-card" data-tier="Multi-Page Site" data-pkr="Rs 4,200" data-usd="USD pricing coming soon">
+          <button type="button" class="tier-card" data-tier="Multi-Page Site" data-pkr="Rs 4,200" data-usd="$14.99">
             <div>
               <div class="tier-name">Growth</div>
-              <div class="tier-price">Rs 4,200</div>
-              <div class="tier-usd">USD pricing coming soon</div>
+              <div class="tier-price">$14.99</div>
+              <div class="tier-usd">Rs 4,200 PKR</div>
               <p class="tier-desc">Up to 4 tailored pages covering services, gallery or menu, location, and inquiries.</p>
             </div>
             <span class="tier-action">Select tier</span>
           </button>
 
-          <button type="button" class="tier-card" data-tier="Interactive Brand Site" data-pkr="Rs 5,700" data-usd="USD pricing coming soon">
+          <button type="button" class="tier-card" data-tier="Interactive Brand Site" data-pkr="Rs 5,700" data-usd="$19.99">
             <div>
               <div class="tier-name">Studio</div>
-              <div class="tier-price">Rs 5,700</div>
-              <div class="tier-usd">USD pricing coming soon</div>
+              <div class="tier-price">$19.99</div>
+              <div class="tier-usd">Rs 5,700 PKR</div>
               <p class="tier-desc">Custom interactive layout with subtle motion, sharp typography, and full mobile polish.</p>
             </div>
             <span class="tier-action">Select tier</span>
           </button>
 
-          <button type="button" class="tier-card" data-tier="Flagship Custom Build" data-pkr="Rs 13,600" data-usd="USD pricing coming soon">
+          <button type="button" class="tier-card" data-tier="Flagship Custom Build" data-pkr="Rs 13,600" data-usd="$49">
             <div>
               <div class="tier-name">Flagship</div>
-              <div class="tier-price">Rs 13,600</div>
-              <div class="tier-usd">USD pricing coming soon</div>
+              <div class="tier-price">$49</div>
+              <div class="tier-usd">Rs 13,600 PKR</div>
               <p class="tier-desc">Bespoke flagship website with advanced interactive visuals, custom flows, or 3D elements.</p>
             </div>
             <span class="tier-action">Select tier</span>
@@ -1194,7 +1342,7 @@
         <div class="order-box">
           <form id="order-form" novalidate>
             <h3>Place an order</h3>
-            <p>Send payment to the JazzCash account on the right, enter your Transaction ID below, and submit your order.</p>
+            <p>Follow the bank transfer steps on the right, enter your payment reference ID below, and submit your order.</p>
 
             <div class="field-row">
               <div class="field">
@@ -1213,8 +1361,9 @@
                 <input id="biz-contact" type="text" placeholder="e.g. 0300-1234567" required />
               </div>
               <div class="field">
-                <label for="biz-tid">JazzCash Transaction ID (required)</label>
-                <input id="biz-tid" type="text" placeholder="e.g. 0928172635" required />
+                <label for="biz-tid">Transaction / Reference ID (required)</label>
+                <input id="biz-tid" type="text" placeholder="e.g. 8492017364 or IBFT ref" required />
+                <span class="field-hint" id="tid-hint">Copy the TRX, STAN, or RRN number from your bank receipt (6–24 letters or numbers).</span>
               </div>
             </div>
 
@@ -1223,7 +1372,7 @@
               <textarea id="biz-notes" placeholder="Pages, links, or style preferences"></textarea>
             </div>
 
-            <div class="form-error" id="form-error">Please enter your business name, city, contact details, and JazzCash Transaction ID.</div>
+            <div class="form-error" id="form-error">Please enter your business name, city, contact details, and bank transfer reference ID.</div>
 
             <div class="order-actions">
               <button type="submit" class="btn-dark" id="submit-order">Place Order</button>
@@ -1239,12 +1388,108 @@
           </form>
 
           <div class="order-side">
-            <div class="jazzcash-row">
-              <div>
-                <div class="jazzcash-label">JazzCash</div>
-                <div class="jazzcash-val">03253966799 · Sundas Shafique</div>
+            <div class="pay-tabs" role="tablist" aria-label="Payment method">
+              <button type="button" class="pay-tab active" role="tab" aria-selected="true" data-pay-tab="local">
+                Local (PKR)
+              </button>
+              <button type="button" class="pay-tab" role="tab" aria-selected="false" data-pay-tab="intl">
+                International (USD)
+              </button>
+            </div>
+
+            <div class="pay-panel active" id="pay-panel-local" role="tabpanel">
+              <div class="pay-detail-stack">
+                <div class="bank-row">
+                  <div>
+                    <div class="bank-label">United Bank Limited (UBL) · Account Number</div>
+                    <div class="bank-val" id="bank-account-val">1092251847861</div>
+                    <div class="bank-sub">Any Pakistani bank app, JazzCash, or Easypaisa (IBFT).</div>
+                  </div>
+                  <button type="button" class="btn-light pay-mini-btn" id="copy-bank">Copy Account</button>
+                </div>
               </div>
-              <button type="button" class="btn-light" id="copy-jc">Copy Number</button>
+
+              <div class="pay-amount-row">
+                <div class="pay-amount-meta">
+                  <span>Exact PKR to send</span>
+                  <strong id="pay-amount-label">Rs 1,400</strong>
+                </div>
+                <button type="button" class="btn-light pay-mini-btn" id="copy-pkr-amount">Copy Amount</button>
+              </div>
+
+              <div class="pay-quick-actions">
+                <button type="button" class="btn-dark pay-mini-btn" id="copy-local-all">Copy All Transfer Details</button>
+              </div>
+
+              <ol class="pay-steps" aria-label="How to pay locally">
+                <li>
+                  <span class="pay-step-num">01</span>
+                  <span><strong>Select a package</strong> above to lock in your exact PKR total.</span>
+                </li>
+                <li>
+                  <span class="pay-step-num">02</span>
+                  <span><strong>Send via IBFT / bank transfer</strong> to <strong>UBL</strong> account <strong>1092251847861</strong> using any bank app, JazzCash, or Easypaisa.</span>
+                </li>
+                <li>
+                  <span class="pay-step-num">03</span>
+                  <span><strong>Copy your reference ID</strong> (TRX, STAN, or RRN) from the payment receipt screenshot.</span>
+                </li>
+                <li>
+                  <span class="pay-step-num">04</span>
+                  <span><strong>Submit the form</strong> and save your Order ID to track verification below.</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="pay-panel" id="pay-panel-intl" role="tabpanel">
+              <div class="pay-detail-stack">
+                <div class="bank-row">
+                  <div>
+                    <div class="bank-label">United Bank Limited (UBL), Pakistan · IBAN</div>
+                    <div class="bank-val bank-val-iban" id="bank-iban-val">PK67UNIL0109000251847861</div>
+                    <div class="bank-sub">Direct international bank transfer (arrives in PKR automatically).</div>
+                  </div>
+                  <button type="button" class="btn-light pay-mini-btn" id="copy-iban">Copy IBAN</button>
+                </div>
+                <div class="bank-row">
+                  <div>
+                    <div class="bank-label">SWIFT / BIC Code</div>
+                    <div class="bank-val">UNILPKKA</div>
+                  </div>
+                  <button type="button" class="btn-light pay-mini-btn" id="copy-swift">Copy SWIFT</button>
+                </div>
+              </div>
+
+              <div class="pay-amount-row">
+                <div class="pay-amount-meta">
+                  <span>Amount to send (USD)</span>
+                  <strong id="pay-usd-amount-label">$4.99</strong>
+                </div>
+                <button type="button" class="btn-light pay-mini-btn" id="copy-usd-amount">Copy Amount</button>
+              </div>
+
+              <div class="pay-quick-actions">
+                <button type="button" class="btn-dark pay-mini-btn" id="copy-intl-all">Copy All Bank Details</button>
+              </div>
+
+              <ol class="pay-steps" aria-label="How to pay internationally">
+                <li>
+                  <span class="pay-step-num">01</span>
+                  <span><strong>Open your bank app</strong> and choose International Transfer / Wire to Pakistan.</span>
+                </li>
+                <li>
+                  <span class="pay-step-num">02</span>
+                  <span><strong>Enter UBL details:</strong> IBAN <strong>PK67UNIL0109000251847861</strong> and SWIFT <strong>UNILPKKA</strong>.</span>
+                </li>
+                <li>
+                  <span class="pay-step-num">03</span>
+                  <span><strong>Send the USD total</strong> shown above and copy the transfer reference number from your receipt.</span>
+                </li>
+                <li>
+                  <span class="pay-step-num">04</span>
+                  <span><strong>Submit the form</strong> with that reference ID and save your Order ID to check status below.</span>
+                </li>
+              </ol>
             </div>
 
             <div class="spec-list">
@@ -1253,18 +1498,22 @@
                 <strong id="selected-tier-label">Starter One-Page</strong>
               </div>
               <div class="spec-row">
-                <span>Total</span>
-                <strong id="selected-price-label">Rs 1,400</strong>
+                <span>USD price</span>
+                <strong id="selected-usd-label">$4.99</strong>
               </div>
               <div class="spec-row">
-                <span>USD pricing</span>
-                <strong>Coming soon</strong>
+                <span>PKR total</span>
+                <strong id="selected-price-label">Rs 1,400</strong>
               </div>
               <div class="spec-row">
                 <span>Refund window</span>
                 <strong>3 days</strong>
               </div>
             </div>
+
+            <p class="pay-safe-note">
+              Every payment is checked manually before work begins, and duplicate reference IDs are blocked automatically.
+            </p>
 
             <div class="order-confirm" id="order-confirm" aria-live="polite">
               <h4 id="confirm-title">Order submitted</h4>
@@ -1295,9 +1544,9 @@
 
         <div class="info-grid">
           <div class="info-block">
-            <h3>JazzCash Upfront</h3>
+            <h3>UBL Bank Transfer Upfront</h3>
             <p>
-              Full payment is sent via JazzCash to 03253966799 (Sundas Shafique) before work starts. Currently in PKR for Pakistan clients — USD pricing will come out soon.
+              Full payment is sent to United Bank Limited (UBL) account 1092251847861 before work starts. Tiers are listed in USD with exact PKR equivalents for local transfers. Every transfer requires a unique Transaction / Reference ID so orders stay verified.
             </p>
           </div>
           <div class="info-block">
@@ -1336,7 +1585,7 @@
         </div>
 
         <div class="admin-auth-box" id="admin-signed-out">
-          <p>Sign in with your Google admin account to verify JazzCash Transaction IDs and confirm orders.</p>
+          <p>Sign in with your Google admin account to verify bank transfer reference IDs and confirm orders.</p>
           <button type="button" class="btn-dark" id="admin-google-signin">Sign in with Google</button>
         </div>
 

@@ -44,6 +44,16 @@ interface OrderStatusRecord {
 }
 
 const ADMIN_EMAIL = 'linksundas981@gmail.com';
+const BANK_ACCOUNT_NUMBER = '1092251847861';
+const BANK_IBAN = 'PK67UNIL0109000251847861';
+
+const USD_BY_TIER: Record<string, string> = {
+  'Starter One-Page': '$4.99',
+  'Business Landing': '$9.99',
+  'Multi-Page Site': '$14.99',
+  'Interactive Brand Site': '$19.99',
+  'Flagship Custom Build': '$49',
+};
 
 const STATUS_LABELS: Record<OrderStatusValue, string> = {
   pending: 'Pending verification',
@@ -114,8 +124,26 @@ function initSkopeOrders() {
   const formError = document.getElementById('form-error') as HTMLElement | null;
   const submitBtn = document.getElementById('submit-order') as HTMLButtonElement | null;
   const selectedTierLabel = document.getElementById('selected-tier-label') as HTMLElement | null;
+  const selectedUsdLabel = document.getElementById('selected-usd-label') as HTMLElement | null;
   const selectedPriceLabel = document.getElementById('selected-price-label') as HTMLElement | null;
-  const copyJcBtn = document.getElementById('copy-jc') as HTMLButtonElement | null;
+  const payAmountLabel = document.getElementById('pay-amount-label') as HTMLElement | null;
+  const payUsdAmountLabel = document.getElementById('pay-usd-amount-label') as HTMLElement | null;
+  const payCardAmountLabel = document.getElementById('pay-card-amount-label') as HTMLElement | null;
+  const cardReadyActions = document.getElementById('card-ready-actions') as HTMLElement | null;
+  const cardCheckoutLink = document.getElementById('card-checkout-link') as HTMLAnchorElement | null;
+  const cardPendingNote = document.getElementById('card-pending-note') as HTMLElement | null;
+  const tidHint = document.getElementById('tid-hint') as HTMLElement | null;
+  const payTabs = document.querySelectorAll<HTMLButtonElement>('.pay-tab');
+  const payPanelLocal = document.getElementById('pay-panel-local') as HTMLElement | null;
+  const payPanelIntl = document.getElementById('pay-panel-intl') as HTMLElement | null;
+  const payPanelCard = document.getElementById('pay-panel-card') as HTMLElement | null;
+  const copyBankBtn = document.getElementById('copy-bank') as HTMLButtonElement | null;
+  const copyIbanBtn = document.getElementById('copy-iban') as HTMLButtonElement | null;
+  const copySwiftBtn = document.getElementById('copy-swift') as HTMLButtonElement | null;
+  const copyPkrAmountBtn = document.getElementById('copy-pkr-amount') as HTMLButtonElement | null;
+  const copyUsdAmountBtn = document.getElementById('copy-usd-amount') as HTMLButtonElement | null;
+  const copyLocalAllBtn = document.getElementById('copy-local-all') as HTMLButtonElement | null;
+  const copyIntlAllBtn = document.getElementById('copy-intl-all') as HTMLButtonElement | null;
   const orderConfirm = document.getElementById('order-confirm') as HTMLElement | null;
   const confirmTitle = document.getElementById('confirm-title') as HTMLElement | null;
   const confirmStatus = document.getElementById('confirm-status') as HTMLElement | null;
@@ -151,7 +179,7 @@ function initSkopeOrders() {
     !submitBtn ||
     !selectedTierLabel ||
     !selectedPriceLabel ||
-    !copyJcBtn ||
+    !copyBankBtn ||
     !orderConfirm ||
     !confirmTitle ||
     !confirmStatus ||
@@ -164,28 +192,61 @@ function initSkopeOrders() {
   let activeTier = {
     tier: 'Starter One-Page',
     pkr: 'Rs 1,400',
+    usd: '$4.99',
   };
 
+  let activePayMethod: 'local' | 'intl' | 'card' = 'local';
+  let cardCheckoutLinks: Record<string, string> = {};
   let currentUser: User | null = null;
   let adminFilter: 'all' | OrderStatusValue = 'all';
   let loadedOrders: OrderRecord[] = [];
 
+  function syncCardCheckoutUi() {
+    if (!cardReadyActions || !cardCheckoutLink || !cardPendingNote) return;
+    const rawUrl = cardCheckoutLinks[activeTier.tier] || '';
+    let safeUrl = '';
+    if (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === 'https:') safeUrl = parsed.toString();
+      } catch {
+        safeUrl = '';
+      }
+    }
+    if (safeUrl) {
+      cardCheckoutLink.href = safeUrl;
+      cardReadyActions.style.display = 'flex';
+      cardPendingNote.style.display = 'none';
+    } else {
+      cardCheckoutLink.removeAttribute('href');
+      cardReadyActions.style.display = 'none';
+      cardPendingNote.style.display = 'block';
+    }
+  }
+
   function updateOrderSummary() {
     selectedTierLabel!.textContent = activeTier.tier;
+    if (selectedUsdLabel) selectedUsdLabel.textContent = activeTier.usd;
     selectedPriceLabel!.textContent = activeTier.pkr;
+    if (payAmountLabel) payAmountLabel.textContent = activeTier.pkr;
+    if (payUsdAmountLabel) payUsdAmountLabel.textContent = activeTier.usd;
+    if (payCardAmountLabel) payCardAmountLabel.textContent = activeTier.usd + ' · ' + activeTier.pkr;
+    syncCardCheckoutUi();
   }
 
   function showStatusCard(statusDoc: OrderStatusRecord, business?: string) {
+    const usd = USD_BY_TIER[statusDoc.tier];
+    const priceText = usd ? usd + ' / ' + statusDoc.pkr : statusDoc.pkr;
     confirmTitle!.textContent = 'Order ' + statusDoc.orderId;
     confirmStatus!.textContent = 'Status: ' + (STATUS_LABELS[statusDoc.status] || statusDoc.status);
     confirmStatus!.setAttribute('data-status', statusDoc.status);
     confirmBody!.textContent =
       statusDoc.tier +
       ' (' +
-      statusDoc.pkr +
+      priceText +
       ')' +
       (business ? ' for ' + business : '') +
-      (statusDoc.adminNote ? ' · Note: ' + statusDoc.adminNote : '. We will confirm once your JazzCash TID is checked.');
+      (statusDoc.adminNote ? ' · Note: ' + statusDoc.adminNote : '. We will confirm once your bank transfer reference ID is checked.');
     orderConfirm!.classList.add('visible');
   }
 
@@ -212,17 +273,96 @@ function initSkopeOrders() {
       card.classList.add('active');
       const actionEl = card.querySelector('.tier-action');
       if (actionEl) actionEl.textContent = 'Selected';
+      const tierName = card.getAttribute('data-tier') || 'Starter One-Page';
       activeTier = {
-        tier: card.getAttribute('data-tier') || 'Starter One-Page',
+        tier: tierName,
         pkr: card.getAttribute('data-pkr') || 'Rs 1,400',
+        usd: card.getAttribute('data-usd') || USD_BY_TIER[tierName] || '$4.99',
       };
       updateOrderSummary();
     });
   });
 
-  copyJcBtn.addEventListener('click', () => {
-    copyText('03253966799', copyJcBtn, 'Copy Number', 'Copied 03253966799');
+  payTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const tabKey = tab.getAttribute('data-pay-tab');
+      const next: 'local' | 'intl' | 'card' =
+        tabKey === 'intl' ? 'intl' : tabKey === 'card' ? 'card' : 'local';
+      activePayMethod = next;
+      payTabs.forEach((t) => {
+        const isActive = t === tab;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      if (payPanelLocal) payPanelLocal.classList.toggle('active', next === 'local');
+      if (payPanelIntl) payPanelIntl.classList.toggle('active', next === 'intl');
+      if (payPanelCard) payPanelCard.classList.toggle('active', next === 'card');
+      if (tidHint) {
+        tidHint.textContent =
+          next === 'intl'
+            ? 'Copy the transfer or wire reference number from your bank receipt (6–24 letters or numbers).'
+            : 'Copy the TRX, STAN, or RRN number from your bank receipt (6–24 letters or numbers).';
+      }
+      bizTidInput.placeholder =
+        next === 'intl' ? 'e.g. Wire / Transfer ref ID' : 'e.g. 8492017364 or IBFT ref';
+    });
   });
+
+  copyBankBtn.addEventListener('click', () => {
+    copyText(BANK_ACCOUNT_NUMBER, copyBankBtn, 'Copy Account', 'Copied');
+  });
+
+  if (copyIbanBtn) {
+    copyIbanBtn.addEventListener('click', () => {
+      copyText(BANK_IBAN, copyIbanBtn, 'Copy IBAN', 'Copied');
+    });
+  }
+
+  if (copySwiftBtn) {
+    copySwiftBtn.addEventListener('click', () => {
+      copyText('UNILPKKA', copySwiftBtn, 'Copy SWIFT', 'Copied');
+    });
+  }
+
+  if (copyPkrAmountBtn) {
+    copyPkrAmountBtn.addEventListener('click', () => {
+      const numericPkr = activeTier.pkr.replace(/[^0-9]/g, '');
+      copyText(numericPkr, copyPkrAmountBtn, 'Copy Amount', 'Copied');
+    });
+  }
+
+  if (copyUsdAmountBtn) {
+    copyUsdAmountBtn.addEventListener('click', () => {
+      const numericUsd = activeTier.usd.replace(/[^0-9.]/g, '');
+      copyText(numericUsd, copyUsdAmountBtn, 'Copy Amount', 'Copied');
+    });
+  }
+
+  if (copyLocalAllBtn) {
+    copyLocalAllBtn.addEventListener('click', () => {
+      const summary = [
+        'Bank: United Bank Limited (UBL)',
+        'Account Number: ' + BANK_ACCOUNT_NUMBER,
+        'IBAN: ' + BANK_IBAN,
+        'Amount: ' + activeTier.pkr,
+        'Package: ' + activeTier.tier,
+      ].join('\n');
+      copyText(summary, copyLocalAllBtn, 'Copy All Transfer Details', 'Copied Details');
+    });
+  }
+
+  if (copyIntlAllBtn) {
+    copyIntlAllBtn.addEventListener('click', () => {
+      const summary = [
+        'Bank: United Bank Limited (UBL), Pakistan',
+        'IBAN: ' + BANK_IBAN,
+        'SWIFT/BIC: UNILPKKA',
+        'Amount: ' + activeTier.usd + ' USD (approx. ' + activeTier.pkr + ')',
+        'Package: ' + activeTier.tier,
+      ].join('\n');
+      copyText(summary, copyIntlAllBtn, 'Copy All Bank Details', 'Copied Details');
+    });
+  }
 
   orderForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -239,7 +379,7 @@ function initSkopeOrders() {
     }
 
     if (!/^[A-Z0-9]{6,24}$/.test(tid)) {
-      formError.textContent = 'Please pay via JazzCash first and enter a valid Transaction ID (6 to 24 letters or numbers).';
+      formError.textContent = 'Please send the bank transfer first and enter a valid Transaction / Reference ID (6 to 24 letters or numbers).';
       formError.classList.add('visible');
       return;
     }
@@ -290,7 +430,7 @@ function initSkopeOrders() {
       } catch (err) {
         const errCode = (err as { code?: string })?.code || '';
         if (errCode === 'permission-denied' || errCode === 'already-exists') {
-          formError.textContent = 'This JazzCash Transaction ID has already been submitted. Check your existing order ID or message us on Discord.';
+          formError.textContent = 'This Transaction / Reference ID has already been submitted. Check your existing order ID or message us on Discord.';
           formError.classList.add('visible');
           return;
         }
@@ -304,6 +444,12 @@ function initSkopeOrders() {
         body: JSON.stringify({
           id: orderId,
           tier: activeTier.tier,
+          paymentMethod:
+            activePayMethod === 'intl'
+              ? 'International (USD)'
+              : activePayMethod === 'card'
+                ? 'Card (Visa / Mastercard)'
+                : 'Local UBL (PKR)',
           business,
           city,
           contact,
@@ -367,12 +513,13 @@ function initSkopeOrders() {
           lookupResult.textContent = 'No order found for ' + id + '.';
           return;
         }
+        const usd = USD_BY_TIER[statusDoc.tier];
         lookupResult.textContent =
           statusDoc.orderId +
           ' · ' +
           statusDoc.tier +
           ' (' +
-          statusDoc.pkr +
+          (usd ? usd + ' / ' + statusDoc.pkr : statusDoc.pkr) +
           ') — ' +
           (STATUS_LABELS[statusDoc.status] || statusDoc.status) +
           (statusDoc.adminNote ? ' (' + statusDoc.adminNote + ')' : '');
@@ -454,7 +601,7 @@ function initSkopeOrders() {
       const tidRow = document.createElement('div');
       tidRow.className = 'admin-tid-row';
       const tidLabel = document.createElement('span');
-      tidLabel.textContent = 'JazzCash TID: ';
+      tidLabel.textContent = 'Ref / TID: ';
       const tidVal = document.createElement('strong');
       tidVal.textContent = order.tid;
       tidLabel.appendChild(tidVal);
@@ -462,9 +609,9 @@ function initSkopeOrders() {
       const copyTidBtn = document.createElement('button');
       copyTidBtn.type = 'button';
       copyTidBtn.className = 'btn-light admin-mini-btn';
-      copyTidBtn.textContent = 'Copy TID';
+      copyTidBtn.textContent = 'Copy Ref';
       copyTidBtn.addEventListener('click', () => {
-        copyText(order.tid, copyTidBtn, 'Copy TID', 'Copied');
+        copyText(order.tid, copyTidBtn, 'Copy Ref', 'Copied');
       });
 
       tidRow.appendChild(tidLabel);

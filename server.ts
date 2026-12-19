@@ -3,11 +3,17 @@ import path from 'node:path';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { processOrderSubmission } from './lib/ordersApi.ts';
+import { getCardCheckoutConfig } from './lib/paymentsConfig.ts';
 
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '16kb' }));
+
+  app.get('/api/payments/config', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json(getCardCheckoutConfig());
+  });
 
   app.post('/api/orders', async (req: Request, res: Response) => {
     const clientIp = req.ip || 'unknown';
